@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识中台 — 跨领域通用学习系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --pri:#1A56DB;--pri-l:#EFF6FF;--pri-d:#1E40AF;
+  --acc:#7C3AED;--acc-l:#F5F3FF;--acc-d:#6D28D9;
+  --suc:#059669;--suc-l:#ECFDF5;--suc-d:#047857;
+  --war:#D97706;--war-l:#FFFBEB;--war-d:#B45309;
+  --dan:#DC2626;--dan-l:#FEF2F2;--dan-d:#B91C1C;
+  --ind:#6366F1;--ind-l:#EEF2FF;--ind-d:#4F46E5;
+  --g9:#111827;--g7:#374151;--g5:#6B7280;--g3:#D1D5DB;--g1:#F3F4F6;--g0:#F9FAFB;
+  --radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--g0);color:var(--g9);line-height:1.6;min-height:100vh}
+.page{display:none;max-width:960px;margin:0 auto;padding:20px}
+.page.active{display:block}
+a{color:var(--pri);text-decoration:none;cursor:pointer}
+
+/* Nav */
+.nav{display:flex;align-items:center;gap:8px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--g3);position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.nav-logo{font-weight:700;font-size:18px;color:var(--pri);margin-right:20px;cursor:pointer}
+.nav-tab{padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--g7);transition:all .2s}
+.nav-tab:hover{background:var(--g1)}
+.nav-tab.active{background:var(--pri);color:#fff}
+.nav-sync{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--g5)}
+.nav-sync .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.nav-sync .dot.on{background:var(--suc)}.nav-sync .dot.off{background:var(--dan)}
+
+/* Cards */
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--g3);padding:20px;margin-bottom:16px}
+.card-accent{border-left:4px solid var(--pri)}
+.card h3{font-size:15px;font-weight:600;margin-bottom:8px}
+
+/* Buttons */
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-pri{background:var(--pri);color:#fff}.btn-pri:hover{background:var(--pri-d)}
+.btn-acc{background:var(--acc);color:#fff}.btn-acc:hover{background:var(--acc-d)}
+.btn-suc{background:var(--suc);color:#fff}
+.btn-war{background:var(--war);color:#fff}
+.btn-out{background:transparent;border:1px solid var(--g3);color:var(--g7)}.btn-out:hover{background:var(--g1)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-danger{background:var(--dan);color:#fff}
+
+/* Domain cards */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:20px 0}
+.domain-card{background:#fff;border-radius:var(--radius);border:2px solid var(--g3);padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.domain-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.domain-card.travel{border-color:var(--suc)}.domain-card.travel:hover{background:var(--suc-l)}
+.domain-card.finance{border-color:var(--war)}.domain-card.finance:hover{background:var(--war-l)}
+.domain-card.language{border-color:var(--acc)}.domain-card.language:hover{background:var(--acc-l)}
+.domain-card.custom-domain{border-color:var(--ind)}.domain-card.custom-domain:hover{background:var(--ind-l)}
+.domain-card.add-domain{border:2px dashed var(--g3);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px}
+.domain-card.add-domain:hover{border-color:var(--pri);background:var(--pri-l)}
+.domain-icon{font-size:32px;margin-bottom:12px}
+.domain-card h3{font-size:18px;margin-bottom:6px}
+.domain-card p{font-size:13px;color:var(--g5);margin-bottom:12px}
+.domain-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.domain-delete{position:absolute;top:8px;right:8px;background:none;border:none;font-size:16px;cursor:pointer;color:var(--g5);opacity:0;transition:opacity .2s}
+.domain-card:hover .domain-delete{opacity:1}
+.domain-delete:hover{color:var(--dan)}
+
+/* Stage flow */
+.stage-flow{display:flex;align-items:center;gap:4px;margin:20px 0;flex-wrap:wrap;justify-content:center}
+.stage-dot{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--g3);background:#fff;color:var(--g5);transition:all .2s;position:relative}
+.stage-dot.active{border-color:var(--pri);color:#fff;background:var(--pri);transform:scale(1.1)}
+.stage-dot.done{border-color:var(--suc);color:#fff;background:var(--suc)}
+.stage-dot.locked{opacity:.4;cursor:not-allowed}
+.stage-arrow{color:var(--g3);font-size:16px}
+
+/* Stage content */
+.stage-panel{display:none}.stage-panel.active{display:block}
+.stage-header{padding:16px 20px;border-radius:var(--radius);margin-bottom:16px;color:#fff}
+.stage-header h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.stage-header p{font-size:13px;opacity:.9}
+
+/* Knowledge map */
+.kmap{border:1px solid var(--g3);border-radius:var(--radius);padding:20px;background:#fff;min-height:200px;position:relative}
+.kmap-node{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--g3);background:var(--g1);font-size:12px;margin:4px;cursor:pointer;transition:all .15s}
+.kmap-node:hover{background:var(--pri-l);border-color:var(--pri)}
+.kmap-node.core{background:var(--pri-l);border-color:var(--pri);font-weight:500;color:var(--pri)}
+
+/* Flashcard */
+.flashcard-container{perspective:1000px;margin:20px auto;max-width:500px}
+.flashcard{width:100%;min-height:200px;position:relative;cursor:pointer;transition:transform .6s;transform-style:preserve-3d}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--radius);border:1px solid var(--g3);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flashcard-front{background:#fff}
+.flashcard-back{background:var(--pri-l);transform:rotateY(180deg)}
+.flashcard-label{font-size:11px;color:var(--g5);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.flashcard-text{font-size:16px;line-height:1.6}
+
+/* SRS controls */
+.srs-btns{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.srs-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--g3);cursor:pointer;font-size:12px;transition:all .15s;background:#fff}
+.srs-btn:hover{transform:scale(1.05)}
+.srs-btn.again{border-color:var(--dan);color:var(--dan)}.srs-btn.hard{border-color:var(--war);color:var(--war)}
+.srs-btn.good{border-color:var(--suc);color:var(--suc)}.srs-btn.easy{border-color:var(--pri);color:var(--pri)}
+
+/* Chat */
+.chat-box{border:1px solid var(--g3);border-radius:var(--radius);height:400px;display:flex;flex-direction:column;background:#fff}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px}
+.chat-msg{margin-bottom:12px;max-width:85%}
+.chat-msg.user{margin-left:auto;text-align:right}
+.chat-bubble{display:inline-block;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.chat-msg.ai .chat-bubble{background:var(--g1);border-bottom-left-radius:4px}
+.chat-msg.user .chat-bubble{background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--g3)}
+.chat-input input{flex:1;padding:8px 12px;border:1px solid var(--g3);border-radius:8px;font-size:13px;outline:none}
+.chat-input input:focus{border-color:var(--pri)}
+
+/* Verification */
+.verif-level{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--g3);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.verif-level:hover{background:var(--g1)}
+.verif-level.pass{border-color:var(--suc);background:var(--suc-l)}
+.verif-level.fail{border-color:var(--dan);background:var(--dan-l)}
+.verif-badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.verif-info h4{font-size:13px;font-weight:500}.verif-info p{font-size:11px;color:var(--g5)}
+
+/* Dashboard */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.dash-metric{background:#fff;border-radius:var(--radius);padding:16px;border:1px solid var(--g3)}
+.dash-metric .label{font-size:11px;color:var(--g5);margin-bottom:4px}
+.dash-metric .value{font-size:24px;font-weight:700;color:var(--g9)}
+.dash-metric .sub{font-size:11px;color:var(--g5)}
+
+/* Progress bar */
+.progress-bar{height:8px;background:var(--g1);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;border-radius:4px;transition:width .3s}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px;max-width:600px;width:90%;max-height:85vh;overflow-y:auto}
+.modal h3{font-size:17px;margin-bottom:12px}
+.modal-close{float:right;cursor:pointer;font-size:20px;color:var(--g5)}
+
+/* Checklist */
+.checklist-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--g1)}
+.checklist-item input[type=checkbox]{margin-top:4px;accent-color:var(--pri)}
+.checklist-item label{font-size:13px;flex:1}
+
+/* Week plan */
+.week-row{display:grid;grid-template-columns:60px 1fr 80px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--g1);font-size:13px;align-items:center}
+.week-row .day{font-weight:600;color:var(--pri)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;color:#fff;font-size:13px;z-index:300;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.toast.success{background:var(--suc)}.toast.error{background:var(--dan)}.toast.info{background:var(--pri)}
+
+/* Wizard */
+.wizard-step{display:none}.wizard-step.active{display:block}
+.wizard-nav{display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--g3)}
+.wizard-progress{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.wizard-dot{width:32px;height:4px;border-radius:2px;background:var(--g3);transition:background .2s}
+.wizard-dot.active{background:var(--pri)}
+.wizard-dot.done{background:var(--suc)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:var(--g7)}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:8px 12px;border:1px solid var(--g3);border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--pri)}
+.form-group textarea{min-height:60px;resize:vertical}
+.form-group .hint{font-size:11px;color:var(--g5);margin-top:4px}
+.icon-picker{display:flex;gap:8px;flex-wrap:wrap}
+.icon-option{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--g3);border-radius:8px;cursor:pointer;transition:all .15s}
+.icon-option:hover{border-color:var(--pri)}
+.icon-option.selected{border-color:var(--pri);background:var(--pri-l)}
+.color-picker{display:flex;gap:8px;flex-wrap:wrap}
+.color-option{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s}
+.color-option:hover{transform:scale(1.1)}
+.color-option.selected{border-color:var(--g9)}
+
+/* Sync banner */
+.sync-banner{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:8px;color:#fff;font-size:12px;z-index:150;transition:opacity .3s}
+.sync-banner.show{display:block}
+.sync-banner.syncing{background:var(--pri)}
+.sync-banner.done{background:var(--suc)}
+.sync-banner.err{background:var(--dan)}
+
+/* Login overlay */
+.login-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center}
+.login-box{background:#fff;border-radius:16px;padding:32px;max-width:400px;width:90%;text-align:center}
+.login-box h2{font-size:20px;margin-bottom:8px;color:var(--pri)}
+.login-box p{font-size:13px;color:var(--g5);margin-bottom:20px}
+.login-box input{width:100%;padding:10px 14px;border:1px solid var(--g3);border-radius:8px;font-size:14px;outline:none;margin-bottom:12px}
+.login-box input:focus{border-color:var(--pri)}
+
+/* Responsive */
+@media(max-width:640px){
+  .nav{flex-wrap:wrap;gap:4px}
+  .domain-grid{grid-template-columns:1fr}
+  .stage-flow{gap:2px}
+  .stage-dot{width:34px;height:34px;font-size:11px}
+  .week-row{grid-template-columns:50px 1fr 60px}
+  .modal{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- Sync Modal -->
+<div class="modal-overlay" id="sync-modal">
+  <div class="modal" style="max-width:520px">
+    <span class="modal-close" onclick="closeSyncModal()">&times;</span>
+    <h3>跨设备同步数据</h3>
+    <p style="font-size:13px;color:var(--g5);margin-bottom:16px">使用导出/导入功能，在不同设备间传输学习数据</p>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button class="btn btn-pri" style="flex:1;justify-content:center" onclick="exportData()">📥 导出数据</button>
+      <button class="btn btn-out" style="flex:1;justify-content:center" onclick="triggerImport()">📤 导入数据</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">
+
+    <div style="padding:12px;background:var(--g1);border-radius:8px;margin-bottom:16px">
+      <p style="font-size:12px;font-weight:600;color:var(--g7);margin-bottom:6px">快速传输（剪贴板）</p>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-out" style="flex:1" onclick="copyDataToClipboard()">📋 复制到剪贴板</button>
+        <button class="btn btn-sm btn-out" style="flex:1" onclick="pasteDataFromClipboard()">📎 从剪贴板粘贴</button>
+      </div>
+    </div>
+
+    <div style="padding:12px;background:var(--ind-l);border-radius:8px;border:1px solid var(--ind)">
+      <p style="font-size:12px;font-weight:600;color:var(--ind);margin-bottom:6px">云端同步（可选）</p>
+      <p style="font-size:11px;color:var(--g5);margin-bottom:8px">如果你有自己的后端服务，可配置同步地址</p>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="text" id="sync-url" placeholder="https://your-api.com/api/sync" style="flex:1;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:12px">
+        <button class="btn btn-sm btn-acc" onclick="testCloudSync()">测试</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--g5);cursor:pointer">
+        <input type="checkbox" id="auto-sync-toggle"> 启用自动云同步（每30秒）
+      </label>
+    </div>
+
+    <div id="sync-status-msg" style="font-size:12px;margin-top:12px;min-height:20px"></div>
+  </div>
+</div>
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div style="font-size:48px;margin-bottom:12px">📚</div>
+    <h2>知识中台</h2>
+    <p>输入你的用户ID，不同设备使用相同ID即可同步数据</p>
+    <input type="text" id="login-uid" placeholder="输入用户ID（如邮箱或手机号）" autofocus>
+    <button class="btn btn-pri" style="width:100%;justify-content:center;padding:12px" onclick="doLogin()">进入系统</button>
+    <p style="font-size:11px;color:var(--g5);margin-top:12px">数据通过加密存储，仅在您使用的设备间同步</p>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav">
+  <div class="nav-logo" onclick="showPage('home')">知识中台</div>
+  <button class="nav-tab active" data-page="home" onclick="showPage('home')">首页</button>
+  <button class="nav-tab" data-page="learn" onclick="showPage('learn')">学习引擎</button>
+  <button class="nav-tab" data-page="srs" onclick="showPage('srs')">间隔重复</button>
+  <button class="nav-tab" data-page="feynman" onclick="showPage('feynman')">费曼检验</button>
+  <button class="nav-tab" data-page="verify" onclick="showPage('verify')">四级验证</button>
+  <button class="nav-tab" data-page="dash" onclick="showPage('dash')">仪表盘</button>
+  <button class="btn btn-sm btn-out" onclick="openSyncModal()" style="margin-left:8px;font-size:12px;padding:4px 10px;color:var(--pri);border-color:var(--pri)">⇄ 同步</button>
+  <div class="nav-sync" id="nav-sync">
+    <span class="dot off" id="sync-dot"></span>
+    <span id="sync-status">未连接</span>
+  </div>
+</div>
+
+<!-- Sync Banner -->
+<div class="sync-banner" id="sync-banner"></div>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div style="text-align:center;padding:40px 0 20px">
+    <h1 style="font-size:28px;font-weight:700;color:var(--pri);margin-bottom:8px">跨领域通用知识中台</h1>
+    <p style="color:var(--g5);font-size:15px;margin-bottom:24px">认知 → 理解 → 熟练 → 使用 → 验证，五阶段闭环学习</p>
+    <div style="width:60px;height:3px;background:var(--pri);margin:0 auto 20px;border-radius:2px"></div>
+  </div>
+
+  <div class="card card-accent">
+    <h3>选择你要学习的领域</h3>
+    <p style="font-size:13px;color:var(--g5);margin-top:4px">每个领域已预装领域地图、核心概念、案例库和验证题库。也可以自己创建新领域。</p>
+  </div>
+
+  <div class="domain-grid" id="domain-grid"></div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>快速开始指南</h3>
+    <div style="margin-top:12px;font-size:13px;color:var(--g7)">
+      <p style="margin-bottom:8px"><strong>1.</strong> 选择一个领域，或点击「+」创建新领域</p>
+      <p style="margin-bottom:8px"><strong>2.</strong> 进入「学习引擎」，按五阶段依次推进</p>
+      <p style="margin-bottom:8px"><strong>3.</strong> 认知阶段：浏览领域地图，标记已掌握/未掌握的概念</p>
+      <p style="margin-bottom:8px"><strong>4.</strong> 理解阶段：用费曼技术向AI讲解，检验理解深度</p>
+      <p style="margin-bottom:8px"><strong>5.</strong> 熟练阶段：用间隔重复系统（SRS）记忆核心卡片</p>
+      <p style="margin-bottom:8px"><strong>6.</strong> 使用阶段：完成真实任务，对比专家输出</p>
+      <p><strong>7.</strong> 验证阶段：通过L1-L4四级验证，确认掌握程度</p>
+    </div>
+  </div>
+</div>
+
+<!-- LEARN -->
+<div id="page-learn" class="page">
+  <div id="learn-domain-label" style="font-size:13px;color:var(--g5);margin-bottom:4px"></div>
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">五阶段学习引擎</h2>
+  <p style="font-size:13px;color:var(--g5);margin-bottom:16px">按顺序推进，每个阶段有明确的退出标准</p>
+
+  <div class="stage-flow" id="stageFlow"></div>
+
+  <div class="stage-panel" id="stage-1">
+    <div class="stage-header" style="background:var(--pri)">
+      <h2>01 认知 — 建立坐标系</h2>
+      <p>浏览领域地图，理解全局结构，找出5个核心概念</p>
+    </div>
+    <div class="card"><h3>领域地图</h3><p style="font-size:12px;color:var(--g5);margin-bottom:12px">点击概念节点查看详情，标记你已掌握的</p><div class="kmap" id="kmap"></div></div>
+    <div class="card"><h3>核心概念（必须先懂）</h3><div id="core-concepts"></div></div>
+    <div class="card"><h3>退出标准</h3>
+      <div class="checklist-item"><input type="checkbox" id="ex1-1"><label>能不看提示画出领域地图</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex1-2"><label>能说出核心概念的含义</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex1-3"><label>列出了自己不懂的边界</label></div>
+      <div style="margin-top:12px"><button class="btn btn-pri" onclick="completeStage(1)">完成认知阶段，进入理解</button></div>
+    </div>
+  </div>
+
+  <div class="stage-panel" id="stage-2">
+    <div class="stage-header" style="background:var(--acc)">
+      <h2>02 理解 — 建立心智模型</h2>
+      <p>用费曼技术向AI讲解核心概念，AI帮你找出理解的漏洞</p>
+    </div>
+    <div class="card"><h3>费曼讲解任务</h3><p style="font-size:13px;color:var(--g5);margin-bottom:8px">选择一个核心概念，用大白话向AI讲解</p>
+      <div id="feynman-topics" style="margin-bottom:12px"></div>
+      <div class="chat-box"><div class="chat-msgs" id="feynman-chat-stage2"></div><div class="chat-input"><input type="text" id="feynman-input-stage2" placeholder="用大白话讲解这个概念..." onkeydown="if(event.key==='Enter')sendFeynmanMsg('stage2')"><button class="btn btn-pri btn-sm" onclick="sendFeynmanMsg('stage2')">发送</button></div></div>
+    </div>
+    <div class="card"><h3>退出标准</h3>
+      <div class="checklist-item"><input type="checkbox" id="ex2-1"><label>能用大白话讲清楚至少3个核心概念</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex2-2"><label>AI没有发现重大理解漏洞</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex2-3"><label>尝试找一个该概念不适用的场景</label></div>
+      <div style="margin-top:12px"><button class="btn btn-acc" onclick="completeStage(2)">完成理解阶段，进入熟练</button></div>
+    </div>
+  </div>
+
+  <div class="stage-panel" id="stage-3">
+    <div class="stage-header" style="background:var(--suc)">
+      <h2>03 熟练 — 让模式自动化</h2>
+      <p>间隔重复记忆 + 变式练习，在遗忘临界点前复习</p>
+    </div>
+    <div class="card"><h3>间隔重复卡片</h3><p style="font-size:13px;color:var(--g5);margin-bottom:8px">今天需要复习 <strong id="due-count">0</strong> 张卡片</p><div id="srs-area-stage3"></div></div>
+    <div class="card"><h3>变式练习</h3><p style="font-size:13px;color:var(--g5);margin-bottom:12px">同一知识点的不同情境练习</p><div id="variant-quiz"></div></div>
+    <div class="card"><h3>退出标准</h3>
+      <div class="checklist-item"><input type="checkbox" id="ex3-1"><label>主动提取准确率 > 80%</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex3-2"><label>基础操作无需思考</label></div>
+      <div style="margin-top:12px"><button class="btn btn-suc" onclick="completeStage(3)">完成熟练阶段，进入使用</button></div>
+    </div>
+  </div>
+
+  <div class="stage-panel" id="stage-4">
+    <div class="stage-header" style="background:var(--war)">
+      <h2>04 使用 — 接触真实复杂性</h2>
+      <p>完成真实任务，把书本知识暴露在现实的摩擦中</p>
+    </div>
+    <div class="card"><h3>真实任务</h3><p style="font-size:13px;color:var(--g5);margin-bottom:12px">选择一个真实任务完成，然后对比专家输出</p><div id="real-tasks"></div></div>
+    <div class="card"><h3>退出标准</h3>
+      <div class="checklist-item"><input type="checkbox" id="ex4-1"><label>至少完成1个真实任务</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex4-2"><label>与专家输出对比，差距在可接受范围</label></div>
+      <div style="margin-top:12px"><button class="btn btn-war" onclick="completeStage(4)">完成使用阶段，进入验证</button></div>
+    </div>
+  </div>
+
+  <div class="stage-panel" id="stage-5">
+    <div class="stage-header" style="background:var(--dan)">
+      <h2>05 验证与迭代 — 闭合反馈环</h2>
+      <p>通过四级验证，确认真正的掌握程度</p>
+    </div>
+    <div class="card"><h3>四级验证</h3><div id="verif-levels-learn"></div></div>
+    <div class="card"><h3>退出标准</h3>
+      <div class="checklist-item"><input type="checkbox" id="ex5-1"><label>至少通过L2理解验证</label></div>
+      <div class="checklist-item"><input type="checkbox" id="ex5-2"><label>能预判别人的常见错误</label></div>
+      <div style="margin-top:12px"><button class="btn" style="background:var(--dan);color:#fff" onclick="completeStage(5)">完成验证，学习闭环</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SRS -->
+<div id="page-srs" class="page">
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">间隔重复系统</h2>
+  <p style="font-size:13px;color:var(--g5);margin-bottom:16px">基于艾宾浩斯遗忘曲线，在最佳时间点复习</p>
+  <div class="dash-grid">
+    <div class="dash-metric"><div class="label">待复习</div><div class="value" id="srs-due">0</div></div>
+    <div class="dash-metric"><div class="label">已掌握</div><div class="value" id="srs-mastered">0</div></div>
+    <div class="dash-metric"><div class="label">学习中</div><div class="value" id="srs-learning">0</div></div>
+    <div class="dash-metric"><div class="label">总卡片</div><div class="value" id="srs-total">0</div></div>
+  </div>
+  <div class="card"><div id="srs-study-area"></div></div>
+</div>
+
+<!-- FEYNMAN -->
+<div id="page-feynman" class="page">
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">费曼技术检验</h2>
+  <p style="font-size:13px;color:var(--g5);margin-bottom:16px">向AI讲解你学过的概念，AI帮你发现理解漏洞</p>
+  <div class="card"><h3>选择要讲解的概念</h3><div id="feynman-topic-list" style="margin-bottom:12px"></div></div>
+  <div class="card"><div class="chat-box" style="height:500px"><div class="chat-msgs" id="feynman-chat-main"></div><div class="chat-input"><input type="text" id="feynman-input-main" placeholder="用大白话讲解这个概念..." onkeydown="if(event.key==='Enter')sendFeynmanMsg('main')"><button class="btn btn-pri btn-sm" onclick="sendFeynmanMsg('main')">发送</button></div></div></div>
+</div>
+
+<!-- VERIFY -->
+<div id="page-verify" class="page">
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">四级验证</h2>
+  <p style="font-size:13px;color:var(--g5);margin-bottom:16px">用同一把尺子量所有领域的学习效果</p>
+  <div id="verify-content"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dash" class="page">
+  <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">学习仪表盘</h2>
+  <p style="font-size:13px;color:var(--g5);margin-bottom:16px">你的学习进度全景</p>
+  <div class="dash-grid" id="dash-metrics"></div>
+  <div class="card"><h3>各领域进度</h3><div id="domain-progress"></div></div>
+  <div class="card"><h3>第一周行动计划</h3><div id="week-plan"></div></div>
+  <div class="card"><h3>学习记录</h3><div id="learning-log" style="max-height:200px;overflow-y:auto;font-size:13px;color:var(--g7)"></div></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal"><span class="modal-close" onclick="closeModal()">&times;</span><div id="modal-content"></div></div></div>
+
+<!-- Wizard Modal -->
+<div class="modal-overlay" id="wizard-overlay"><div class="modal" style="max-width:640px"><span class="modal-close" onclick="closeWizard()">&times;</span><h3>创建新学习领域</h3><div class="wizard-progress" id="wizard-progress"></div><div id="wizard-content"></div></div></div>
+
+<script>
+// ===== BUILT-IN DOMAINS =====
+const BUILTIN_DOMAINS = {
+  travel: {
+    name: '旅游', icon: '🌏', color: 'var(--suc)', cssClass: 'travel', isBuiltin: true,
+    map: [
+      {id:'dest',label:'目的地',core:true,children:['亚洲','欧洲','美洲','国内']},
+      {id:'transport',label:'交通',children:['机票','火车','自驾','轮渡']},
+      {id:'hotel',label:'住宿',children:['酒店','民宿','青旅','露营']},
+      {id:'attraction',label:'景点',children:['自然','文化','美食','购物']},
+      {id:'budget',label:'预算',core:true,children:['机票费用','住宿费用','日常开支','保险']},
+      {id:'visa',label:'签证',core:true,children:['免签','电子签','纸质签']},
+    ],
+    coreConcepts: [
+      {id:'visa',term:'签证',desc:'入境许可文件，分免签、电子签、纸质签等类型',example:'中国护照去泰国免签，去美国需B1/B2签证'},
+      {id:'exchange',term:'汇率',desc:'两种货币之间的兑换比率，直接影响旅行预算',example:'1 USD ≈ 7.2 CNY，实际兑换还有手续费'},
+      {id:'density',term:'行程密度',desc:'每天安排的景点/活动数量，密度过高会疲惫',example:'东京3天15个景点=高密度（不推荐），8个=适中'},
+      {id:'season',term:'淡旺季',desc:'旅游目的地的客流高峰与低谷期，影响价格和体验',example:'日本樱花季=旺季（3-4月），梅雨季=淡季（6月）'},
+      {id:'insurance',term:'旅行保险',desc:'覆盖行程取消、医疗、行李丢失等风险的保障',example:'申根签证强制要求3万欧元医疗保障'},
+      {id:'itinerary',term:'行程规划',desc:'基于时间、预算、兴趣的最优路线设计',example:'5天京都-大阪：前3天京都寺庙，后2天大阪美食'},
+    ],
+    cards: [
+      {front:'签证的主要类型有哪些？',back:'免签、落地签、电子签(e-visa)、纸质签证、过境签'},
+      {front:'汇率对旅行预算的影响？',back:'汇率波动直接影响住宿和餐饮成本，建议在汇率有利时提前换汇'},
+      {front:'如何判断行程密度是否合理？',back:'每天2-3个主要景点为适中，4个以上会疲惫'},
+      {front:'淡旺季对旅行有什么影响？',back:'旺季：价格高、人多、需提前预订\n淡季：价格低、人少、部分景点可能关闭'},
+      {front:'旅行保险至少需要覆盖什么？',back:'医疗保障（最低3万欧元申根要求）、行程取消、行李丢失'},
+      {front:'行程规划的核心要素？',back:'时间约束、预算约束、个人兴趣、交通衔接、备选方案'},
+      {front:'什么是旅行中的隐性成本？',back:'签证费、保险、小费、当地交通、行李超重费'},
+      {front:'如何评估一个目的地是否值得去？',back:'个人兴趣匹配度、安全指数、性价比、交通便利性'},
+    ],
+    tasks: [
+      {title:'规划一个7天日本关西行程',desc:'从机票、住宿、景点、交通、预算五个维度规划',expert:'Day1-2大阪→Day3-5京都→Day6奈良→Day7返程。总预算约8000-12000元'},
+      {title:'设计一个东南亚5日自由行预算',desc:'选定目的地，列出所有费用项并估算',expert:'泰国曼谷5日：机票2500+酒店1500+餐饮1000+交通300+景点200+保险150≈5650元'},
+      {title:'比较三个目的地并推荐最佳选择',desc:'从预算、体验、季节、安全四个维度对比',expert:'建立评分矩阵：每个维度1-5分，加权求和'},
+    ],
+    variants: [
+      {q:'如果航班突然取消，你的旅行保险能覆盖什么？',opts:['仅退款','退款+替代交通+住宿','什么都不覆盖'],ans:1},
+      {q:'在汇率1USD=7.0CNY时换1000美元，vs 7.2时换，差多少？',opts:['200元','2000元','20元'],ans:0},
+      {q:'以下哪个行程密度最合理（5天京都）？',opts:['每天5个景点','每天2-3个景点','每天1个景点'],ans:1},
+    ],
+    verifQs: {
+      L1:['列出签证的4种主要类型','说出行程规划的5个核心要素','淡旺季的3个影响是什么'],
+      L2:['向朋友解释为什么旅行保险很重要','用大白话说明汇率如何影响旅行预算'],
+      L3:['为一个从未去过日本的人规划5天行程','为10000元预算设计东南亚7天游'],
+      L4:['用旅游预算的思维，分析一个家庭如何配置年度消费支出'],
+    }
+  },
+  finance: {
+    name: '金融', icon: '📊', color: 'var(--war)', cssClass: 'finance', isBuiltin: true,
+    map: [
+      {id:'macro',label:'宏观经济',core:true,children:['GDP','CPI','利率','政策']},
+      {id:'industry',label:'行业分析',children:['周期','竞争','政策影响','技术']},
+      {id:'company',label:'公司分析',core:true,children:['业务','管理','护城河','成长']},
+      {id:'report',label:'财务报表',core:true,children:['利润表','资产负债表','现金流量表','财务比率']},
+      {id:'valuation',label:'估值',children:['PE','PB','DCF','DDM']},
+      {id:'risk',label:'风险管理',core:true,children:['市场风险','信用风险','流动性风险','操作风险']},
+    ],
+    coreConcepts: [
+      {id:'roe',term:'ROE（净资产收益率）',desc:'净利润/净资产，衡量股东权益的盈利能力',example:'ROE=20%意味着每100元股东权益赚20元'},
+      {id:'dcf',term:'DCF（现金流折现）',desc:'将未来现金流按折现率折算为现值',example:'年现金流100万，折现率10%，现值=379万'},
+      {id:'beta',term:'贝塔系数(β)',desc:'衡量个股相对于大盘的波动性',example:'β=1.2意味着大盘涨10%，该股预期涨12%'},
+      {id:'liquidity',term:'流动性',desc:'资产变现的速度和成本',example:'现金>国债>蓝筹股>房产>私募股权'},
+      {id:'compound',term:'复利',desc:'利滚利，时间越长增长越快',example:'年化10%，7.2年翻倍（72法则）'},
+      {id:'moat',term:'护城河',desc:'企业防止竞争者侵蚀利润的持久优势',example:'品牌（茅台）、网络效应（微信）、转换成本（SAP）'},
+    ],
+    cards: [
+      {front:'ROE的计算公式和含义？',back:'ROE = 净利润/净资产\n衡量公司用股东的钱赚了多少利润，>15%为优秀'},
+      {front:'DCF估值的核心思想？',back:'一家公司的价值 = 未来所有现金流的现值之和\n关键假设：增长率和折现率'},
+      {front:'72法则是什么？',back:'用72除以年化收益率，得到资产翻倍所需年数\n10%→7.2年翻倍，8%→9年翻倍'},
+      {front:'护城河的四种类型？',back:'1.品牌溢价 2.网络效应 3.转换成本 4.成本优势'},
+      {front:'流动性从高到低排列？',back:'现金 > 国债 > 蓝筹股 > 中小盘股 > 房产 > 私募股权'},
+      {front:'贝塔系数β=1.5意味着什么？',back:'该股波动是大盘的1.5倍\n大盘涨10%→该股预期涨15%'},
+      {front:'什么是安全边际？',back:'买入价格低于内在价值的部分，作为判断错误的缓冲'},
+      {front:'三大财务报表的关系？',back:'利润表：赚了多少钱\n资产负债表：有多少家底\n现金流量表：钱从哪来往哪去'},
+    ],
+    tasks: [
+      {title:'分析一家上市公司的财务健康状况',desc:'用ROE、负债率、现金流三个指标评估',expert:'ROE>15%，负债率<50%，经营现金流/净利润>100%→健康'},
+      {title:'用DCF估算一家公司的内在价值',desc:'假设增长率和折现率进行估算',expert:'假设自由现金流10亿，增长5%，折现率10%→内在价值约200亿'},
+      {title:'设计一个10万元资产的配置方案',desc:'根据风险偏好，分配股票/债券/现金比例',expert:'保守：股30%债50%现15%\n平衡：股50%债35%现10%\n激进：股70%债20%现5%'},
+    ],
+    variants: [
+      {q:'一家公司ROE=5%，负债率=80%，最可能的问题？',opts:['盈利能力弱且杠杆高','成长性不足','现金流充裕'],ans:0},
+      {q:'年化8%的复利，100万变200万需要多久？',opts:['7.2年','9年','12年'],ans:1},
+      {q:'以下哪种护城河最难被复制？',opts:['成本优势','品牌溢价','网络效应'],ans:2},
+    ],
+    verifQs: {
+      L1:['写出ROE的计算公式','列出护城河的四种类型','72法则的用途'],
+      L2:['向父母解释为什么复利是投资的核心力量','用大白话说明DCF估值的逻辑'],
+      L3:['用ROE+护城河框架分析一家公司','为10万元组合设计资产配置方案'],
+      L4:['用金融风险管理的思维，分析一个家庭的保险配置是否合理'],
+    }
+  },
+  language: {
+    name: '外语', icon: '🗣️', color: 'var(--acc)', cssClass: 'language', isBuiltin: true,
+    map: [
+      {id:'pron',label:'发音',core:true,children:['元音','辅音','声调','重音']},
+      {id:'vocab',label:'词汇',core:true,children:['词根','词缀','高频1000词','主题词汇']},
+      {id:'grammar',label:'语法',core:true,children:['时态','语态','语气','从句']},
+      {id:'listen',label:'听力',children:['听写','影子跟读','播客','影视']},
+      {id:'speak',label:'口语',children:['发音','流利度','习语','日常对话']},
+      {id:'culture',label:'文化背景',children:['礼仪','幽默','禁忌','习语来源']},
+    ],
+    coreConcepts: [
+      {id:'root',term:'词根',desc:'单词的核心意义部分，掌握常见词根可批量推断词义',example:'spec=看：inspect检查、spectacle景观'},
+      {id:'tense',term:'时态',desc:'动词的时间表达形式，英语有16种时态，常用8种',example:'I eat / I am eating / I have eaten'},
+      {id:'wordorder',term:'语序',desc:'句子中词语的排列顺序，不同语言语序不同',example:'中文/英文：SVO，日文：SOV'},
+      {id:'intonation',term:'语调',desc:'句子音高的变化模式，表达语气和情感',example:'升调=疑问，降调=肯定'},
+      {id:'freq',term:'高频1000词',desc:'覆盖日常对话85%的核心词汇',example:'the, be, to, of, and, a, in, that...'},
+      {id:'context',term:'语境',desc:'语言使用的具体场景，同一词语在不同语境含义不同',example:'"Take off"→起飞/脱衣/成功/模仿'},
+    ],
+    cards: [
+      {front:'词根"dict"的意思和3个派生词？',back:'dict=说\npredict（预测）\ndictate（听写）\ncontradict（反驳）'},
+      {front:'英语8种常用时态？',back:'一般现在/过去/将来\n现在/过去进行\n现在/过去完成\n现在完成进行'},
+      {front:'中文、英文、日文的语序？',back:'中文/英文：SVO\n日文：SOV\n德文：V2'},
+      {front:'升调和降调分别表达什么？',back:'升调：疑问、不确定\n降调：肯定、命令\n升降调：惊讶、讽刺'},
+      {front:'掌握1000高频词意味着什么？',back:'覆盖日常对话约85%的词汇\n可以应对基本旅行、购物场景'},
+      {front:'"break"在不同语境的含义？',back:'break a record=打破记录\nbreak the news=透露消息\nbreak down=崩溃\ntake a break=休息'},
+      {front:'什么是"可理解输入"(i+1)？',back:'Krashen提出：学习材料应略高于当前水平但可理解'},
+      {front:'shadowing（影子跟读）的操作方法？',back:'1.听母语者录音 2.延迟0.5-1秒跟读 3.匹配语调节奏 4.每天15-20分钟'},
+    ],
+    tasks: [
+      {title:'写一封英文自我介绍邮件',desc:'150词以内，包含个人背景、学习目的',expert:'Dear Prof. Smith, I am [Name]...'},
+      {title:'用英文描述一个餐厅点餐场景',desc:'写出完整对话',expert:'A: Table for two, please. B: Right this way...'},
+      {title:'听写一段1分钟英文播客',desc:'逐句听写，对照原文检查',expert:'正确率>90%=L3水平，80-90%=L2水平'},
+    ],
+    variants: [
+      {q:'"spect"词根的含义？',opts:['写','看','说'],ans:1},
+      {q:'"I have been living here for 5 years"是什么时态？',opts:['现在完成时','现在完成进行时','过去完成时'],ans:1},
+      {q:'日文语序是？',opts:['SVO','SOV','VSO'],ans:1},
+    ],
+    verifQs: {
+      L1:['列出英语8种常用时态','说出词根spec的3个派生词','SVO和SOV分别是什么'],
+      L2:['解释为什么掌握词根比死记硬背更高效','说明语境如何影响词义'],
+      L3:['写一封150词英文自我介绍邮件','用英文描述一个点餐场景'],
+      L4:['用"可理解输入"理论设计零基础英语30天计划'],
+    }
+  }
+};
+
+// ===== SYNC ENGINE =====
+let userId = null;
+let syncOnline = false;
+let syncTimer = null;
+const SYNC_INTERVAL = 15000; // 15s auto-sync
+
+function getAPIBase() {
+  return window.location.origin;
+}
+
+async function apiCall(method, path, body) {
+  try {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const url = path.includes('?') ? `${getAPIBase()}${path}&userId=${encodeURIComponent(userId)}` : `${getAPIBase()}${path}?userId=${encodeURIComponent(userId)}`;
+    const res = await fetch(url, opts);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.error('API error:', e);
+    return null;
+  }
+}
+
+async function pullFromServer() {
+  if (!userId) return;
+  const data = await apiCall('GET', '/api/data');
+  if (!data) return;
+  // Merge: server state -> local
+  if (data.state) {
+    state = { ...state, ...data.state };
+  }
+  if (data.customDomains && Object.keys(data.customDomains).length > 0) {
+    localStorage.setItem('khub_custom_domains', JSON.stringify(data.customDomains));
+  }
+  updateSyncUI(true);
+}
+
+async function pushToServer() {
+  if (!userId) return;
+  showSyncBanner('syncing', '同步中...');
+  const result = await apiCall('POST', '/api/sync', {
+    state,
+    customDomains: getCustomDomains(),
+    clientTimestamp: new Date().toISOString()
+  });
+  if (result) {
+    if (result.state) state = { ...state, ...result.state };
+    if (result.customDomains && Object.keys(result.customDomains).length > 0) {
+      localStorage.setItem('khub_custom_domains', JSON.stringify(result.customDomains));
+    }
+    showSyncBanner('done', '已同步');
+  } else {
+    showSyncBanner('err', '同步失败');
+  }
+  updateSyncUI(!!result);
+}
+
+function startAutoSync() {
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(() => pushToServer(), SYNC_INTERVAL);
+}
+
+function updateSyncUI(online) {
+  syncOnline = online;
+  const dot = document.getElementById('sync-dot');
+  const status = document.getElementById('sync-status');
+  if (dot) { dot.className = 'dot ' + (online ? 'on' : 'off'); }
+  if (status) { status.textContent = online ? '已同步' : '离线模式'; }
+}
+
+function showSyncBanner(type, msg) {
+  const b = document.getElementById('sync-banner');
+  b.textContent = msg;
+  b.className = `sync-banner ${type} show`;
+  setTimeout(() => b.classList.remove('show'), 2000);
+}
+
+// ===== LOGIN =====
+function doLogin() {
+  const uid = document.getElementById('login-uid').value.trim();
+  if (!uid) return;
+  userId = uid;
+  localStorage.setItem('khub_userId', userId);
+  document.getElementById('login-overlay').style.display = 'none';
+  // Pull server data, then init
+  pullFromServer().then(() => {
+    loadState();
+    renderHome();
+    if (state.currentDomain) {
+      const DOMAINS = getAllDomains();
+      if (DOMAINS[state.currentDomain]) renderLearnPage();
+    }
+    startAutoSync();
+  });
+}
+
+function checkLogin() {
+  const saved = localStorage.getItem('khub_userId');
+  if (saved) {
+    userId = saved;
+    document.getElementById('login-overlay').style.display = 'none';
+    pullFromServer().then(() => {
+      loadState();
+      renderHome();
+      if (state.currentDomain) {
+        const DOMAINS = getAllDomains();
+        if (DOMAINS[state.currentDomain]) renderLearnPage();
+      }
+      startAutoSync();
+    });
+  }
+}
+
+// ===== DOMAIN MANAGER =====
+function getAllDomains() {
+  const custom = JSON.parse(localStorage.getItem('khub_custom_domains') || '{}');
+  return { ...BUILTIN_DOMAINS, ...custom };
+}
+
+function getCustomDomains() {
+  return JSON.parse(localStorage.getItem('khub_custom_domains') || '{}');
+}
+
+function saveCustomDomain(key, data) {
+  const custom = getCustomDomains();
+  custom[key] = data;
+  localStorage.setItem('khub_custom_domains', JSON.stringify(custom));
+  pushToServer();
+}
+
+function deleteCustomDomain(key) {
+  const custom = getCustomDomains();
+  delete custom[key];
+  localStorage.setItem('khub_custom_domains', JSON.stringify(custom));
+  Object.keys(state.srs).forEach(id => {
+    if (id.startsWith(key + '_card_')) delete state.srs[id];
+  });
+  if (state.currentDomain === key) {
+    state.currentDomain = null;
+  }
+  saveState();
+  pushToServer();
+}
+
+// ===== STATE =====
+let state = {
+  currentDomain: null,
+  currentStage: 1,
+  stageStatus: {1:'active',2:'locked',3:'locked',4:'locked',5:'locked'},
+  srs: {},
+  feynmanTopic: null,
+  verifStatus: {L1:false,L2:false,L3:false,L4:false},
+  log: [],
+  streak: 0,
+  totalTime: 0,
+  lastDate: null,
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('khub_state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+  const DOMAINS = getAllDomains();
+  Object.keys(DOMAINS).forEach(d => {
+    DOMAINS[d].cards.forEach((c, i) => {
+      const cid = `${d}_card_${i}`;
+      if (!state.srs[cid]) {
+        state.srs[cid] = { interval: 0, ease: 2.5, due: Date.now(), lastReview: 0, status: 'new' };
+      }
+    });
+  });
+  const allDomainKeys = Object.keys(DOMAINS);
+  Object.keys(state.srs).forEach(id => {
+    const dk = id.replace(/_card_\d+$/, '');
+    if (!allDomainKeys.includes(dk)) delete state.srs[id];
+  });
+}
+
+function saveState() {
+  localStorage.setItem('khub_state', JSON.stringify(state));
+  pushToServer();
+}
+
+// ===== NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === id));
+  if (id === 'home') renderHome();
+  if (id === 'srs') renderSRS();
+  if (id === 'feynman') renderFeynmanPage();
+  if (id === 'verify') renderVerifyPage();
+  if (id === 'dash') renderDashboard();
+}
+
+// ===== HOME PAGE =====
+function renderHome() {
+  const DOMAINS = getAllDomains();
+  const grid = document.getElementById('domain-grid');
+  grid.innerHTML = '';
+
+  Object.entries(DOMAINS).forEach(([key, dm]) => {
+    const isCustom = !dm.isBuiltin;
+    const cls = dm.cssClass || 'custom-domain';
+    const conceptCount = dm.coreConcepts.length;
+    const cardCount = dm.cards.length;
+
+    grid.innerHTML += `
+      <div class="domain-card ${cls}" onclick="selectDomain('${key}')">
+        ${isCustom ? `<button class="domain-delete" onclick="event.stopPropagation();confirmDeleteDomain('${key}')" title="删除此领域">&times;</button>` : ''}
+        <div class="domain-icon">${dm.icon}</div>
+        <h3>${dm.name}</h3>
+        <p>${dm.desc || '自定义学习领域'}</p>
+        <span class="domain-tag" style="background:var(--ind-l);color:var(--ind)">${conceptCount}个核心概念</span>
+        <span class="domain-tag" style="background:var(--ind-l);color:var(--ind);margin-left:4px">${cardCount}张卡片</span>
+        ${isCustom ? '<span class="domain-tag" style="background:var(--suc-l);color:var(--suc);margin-left:4px">自定义</span>' : ''}
+      </div>`;
+  });
+
+  grid.innerHTML += `
+    <div class="domain-card add-domain" onclick="openWizard()">
+      <div style="font-size:40px;color:var(--g5)">+</div>
+      <h3 style="color:var(--g5);margin-top:8px">创建新领域</h3>
+      <p style="color:var(--g5)">添加任意你感兴趣的知识领域</p>
+    </div>`;
+}
+
+function confirmDeleteDomain(key) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[key];
+  if (confirm(`确定要删除「${dm.name}」领域吗？删除后该领域的所有学习进度将丢失。`)) {
+    deleteCustomDomain(key);
+    renderHome();
+    showToast(`已删除「${dm.name}」领域`, 'info');
+  }
+}
+
+// ===== DOMAIN CREATION WIZARD =====
+let wizardData = {};
+let wizardStep = 0;
+const WIZARD_STEPS = ['基本信息', '领域地图', '核心概念', '记忆卡片', '真实任务', '验证题目'];
+
+function openWizard() {
+  wizardData = { key: 'custom_' + Date.now(), name: '', icon: '📚', colorValue: '#6366F1', cssClass: 'custom-domain', isBuiltin: false, desc: '', map: [], coreConcepts: [], cards: [], tasks: [], variants: [], verifQs: {L1:[],L2:[],L3:[],L4:[]} };
+  wizardStep = 0;
+  renderWizard();
+  document.getElementById('wizard-overlay').classList.add('show');
+}
+
+function closeWizard() { document.getElementById('wizard-overlay').classList.remove('show'); }
+
+function renderWizard() {
+  const prog = document.getElementById('wizard-progress');
+  prog.innerHTML = WIZARD_STEPS.map((s, i) => `<div class="wizard-dot ${i === wizardStep ? 'active' : i < wizardStep ? 'done' : ''}"></div>`).join('');
+  const wc = document.getElementById('wizard-content');
+
+  if (wizardStep === 0) {
+    const ICONS = ['📚','🔬','🎨','💡','🏥','⚖️','🌱','🚀','🎯','⚙️','🏛️','🧪','📈','🎹','🌍','💻','🔧','📝','🎓','🔬'];
+    const COLORS = ['#6366F1','#1A56DB','#059669','#D97706','#DC2626','#7C3AED','#0891B2','#BE185D','#4F46E5','#15803D'];
+    wc.innerHTML = `<div class="form-group"><label>领域名称 *</label><input type="text" id="w-name" value="${wizardData.name}" placeholder="例如：装修知识、心理学、Python编程..." oninput="wizardData.name=this.value"></div><div class="form-group"><label>领域简介</label><textarea id="w-desc" placeholder="简短描述这个领域的知识特点" oninput="wizardData.desc=this.value">${wizardData.desc}</textarea></div><div class="form-group"><label>选择图标</label><div class="icon-picker">${ICONS.map(ic => `<div class="icon-option ${wizardData.icon===ic?'selected':''}" onclick="selectWizardIcon(this,'${ic}')">${ic}</div>`).join('')}</div></div><div class="form-group"><label>选择主题色</label><div class="color-picker">${COLORS.map(c => `<div class="color-option ${wizardData.colorValue===c?'selected':''}" style="background:${c}" onclick="selectWizardColor(this,'${c}')"></div>`).join('')}</div></div><div class="wizard-nav"><button class="btn btn-out" onclick="closeWizard()">取消</button><button class="btn btn-pri" onclick="nextWizardStep()" ${!wizardData.name?'disabled':''}>下一步 →</button></div>`;
+  } else if (wizardStep === 1) {
+    wc.innerHTML = `<p style="font-size:13px;color:var(--g5);margin-bottom:12px">添加领域地图的主要分支节点（至少3个），每个节点可有子分支。</p><div id="w-map-nodes"></div><div style="margin-top:12px;display:flex;gap:8px"><input type="text" id="w-map-add" placeholder="输入节点名称" style="flex:1;padding:8px;border:1px solid var(--g3);border-radius:8px;font-size:13px"><button class="btn btn-sm btn-out" onclick="addMapNode()">+ 添加节点</button></div><div class="wizard-nav"><button class="btn btn-out" onclick="prevWizardStep()">← 上一步</button><button class="btn btn-pri" onclick="nextWizardStep()">下一步 →</button></div>`;
+    renderMapNodes();
+  } else if (wizardStep === 2) {
+    wc.innerHTML = `<p style="font-size:13px;color:var(--g5);margin-bottom:12px">添加这个领域的核心概念（至少3个），每个包含术语、定义和示例。</p><div id="w-concepts"></div><div style="margin-top:12px;padding:12px;border:1px dashed var(--g3);border-radius:8px"><input type="text" id="w-cc-term" placeholder="术语名称" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:6px"><input type="text" id="w-cc-desc" placeholder="一句话定义" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:6px"><input type="text" id="w-cc-ex" placeholder="具体例子" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:8px"><button class="btn btn-sm btn-pri" onclick="addCoreConcept()">+ 添加概念</button></div><div class="wizard-nav"><button class="btn btn-out" onclick="prevWizardStep()">← 上一步</button><button class="btn btn-pri" onclick="nextWizardStep()">下一步 →</button></div>`;
+    renderConcepts();
+  } else if (wizardStep === 3) {
+    wc.innerHTML = `<p style="font-size:13px;color:var(--g5);margin-bottom:12px">添加间隔重复记忆卡片（至少3张），正面是问题，背面是答案。</p><div id="w-cards"></div><div style="margin-top:12px;padding:12px;border:1px dashed var(--g3);border-radius:8px"><input type="text" id="w-card-front" placeholder="正面（问题）" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:6px"><textarea id="w-card-back" placeholder="背面（答案）" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;min-height:40px;margin-bottom:8px"></textarea><button class="btn btn-sm btn-pri" onclick="addCard()">+ 添加卡片</button></div><div class="wizard-nav"><button class="btn btn-out" onclick="prevWizardStep()">← 上一步</button><button class="btn btn-pri" onclick="nextWizardStep()">下一步 →</button></div>`;
+    renderCards();
+  } else if (wizardStep === 4) {
+    wc.innerHTML = `<p style="font-size:13px;color:var(--g5);margin-bottom:12px">添加真实任务（至少1个），包含任务描述和参考输出。</p><div id="w-tasks"></div><div style="margin-top:12px;padding:12px;border:1px dashed var(--g3);border-radius:8px"><input type="text" id="w-task-title" placeholder="任务标题" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:6px"><input type="text" id="w-task-desc" placeholder="任务描述" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;margin-bottom:6px"><textarea id="w-task-expert" placeholder="专家参考输出" style="width:100%;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px;min-height:40px;margin-bottom:8px"></textarea><button class="btn btn-sm btn-pri" onclick="addTask()">+ 添加任务</button></div><div class="wizard-nav"><button class="btn btn-out" onclick="prevWizardStep()">← 上一步</button><button class="btn btn-pri" onclick="nextWizardStep()">下一步 →</button></div>`;
+    renderTasks();
+  } else if (wizardStep === 5) {
+    wc.innerHTML = `<p style="font-size:13px;color:var(--g5);margin-bottom:12px">为四个验证级别各添加至少1道题目。</p>${['L1','L2','L3','L4'].map(level => { const labels = {L1:'L1 记忆验证',L2:'L2 理解验证',L3:'L3 应用验证',L4:'L4 迁移验证'}; const descs = {L1:'主动提取：凭记忆写出关键概念',L2:'费曼测试：向外行讲解',L3:'真实场景输出',L4:'新场景迁移测试'}; return `<div style="margin-bottom:16px"><h4 style="font-size:13px;margin-bottom:4px">${labels[level]}</h4><p style="font-size:11px;color:var(--g5);margin-bottom:6px">${descs[level]}</p><div id="w-verif-${level}"></div><div style="display:flex;gap:6px;margin-top:4px"><input type="text" id="w-vq-${level}" placeholder="输入题目..." style="flex:1;padding:6px 10px;border:1px solid var(--g3);border-radius:6px;font-size:13px"><button class="btn btn-sm btn-out" onclick="addVerifQ('${level}')">+</button></div></div>`; }).join('')}<div class="wizard-nav"><button class="btn btn-out" onclick="prevWizardStep()">← 上一步</button><button class="btn btn-suc" onclick="finishWizard()">✓ 完成创建</button></div>`;
+    renderVerifQs();
+  }
+}
+
+function selectWizardIcon(el, icon) { el.parentElement.querySelectorAll('.icon-option').forEach(e => e.classList.remove('selected')); el.classList.add('selected'); wizardData.icon = icon; }
+function selectWizardColor(el, color) { el.parentElement.querySelectorAll('.color-option').forEach(e => e.classList.remove('selected')); el.classList.add('selected'); wizardData.colorValue = color; }
+
+function addMapNode() { const input = document.getElementById('w-map-add'); const label = input.value.trim(); if (!label) return; wizardData.map.push({ id: 'node_' + wizardData.map.length, label, core: wizardData.map.length < 3, children: [] }); input.value = ''; renderMapNodes(); }
+function removeMapNode(idx) { wizardData.map.splice(idx, 1); renderMapNodes(); }
+function toggleCoreNode(idx) { wizardData.map[idx].core = !wizardData.map[idx].core; renderMapNodes(); }
+function renderMapNodes() { const c = document.getElementById('w-map-nodes'); if (!c) return; c.innerHTML = wizardData.map.map((n, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--g3);border-radius:8px;margin-bottom:6px"><input type="checkbox" ${n.core?'checked':''} onchange="toggleCoreNode(${i})" title="核心节点" style="accent-color:var(--pri)"><span style="flex:1;font-size:13px;${n.core?'font-weight:600;color:var(--pri)':''}">${n.label}${n.core?' ★':''}</span><button style="background:none;border:none;cursor:pointer;color:var(--dan);font-size:14px" onclick="removeMapNode(${i})">&times;</button></div>`).join(''); }
+
+function addCoreConcept() { const term = document.getElementById('w-cc-term').value.trim(); const desc = document.getElementById('w-cc-desc').value.trim(); const ex = document.getElementById('w-cc-ex').value.trim(); if (!term || !desc) { showToast('请填写术语和定义', 'error'); return; } wizardData.coreConcepts.push({ id: 'cc_' + wizardData.coreConcepts.length, term, desc, example: ex || '暂无示例' }); document.getElementById('w-cc-term').value = ''; document.getElementById('w-cc-desc').value = ''; document.getElementById('w-cc-ex').value = ''; renderConcepts(); }
+function removeConcept(idx) { wizardData.coreConcepts.splice(idx, 1); renderConcepts(); }
+function renderConcepts() { const c = document.getElementById('w-concepts'); if (!c) return; c.innerHTML = wizardData.coreConcepts.map((cc, i) => `<div style="padding:8px;border:1px solid var(--g3);border-radius:8px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px"><div style="flex:1"><strong style="font-size:13px">${cc.term}</strong><p style="font-size:12px;color:var(--g7)">${cc.desc}</p><p style="font-size:11px;color:var(--g5)">例：${cc.example}</p></div><button style="background:none;border:none;cursor:pointer;color:var(--dan);font-size:14px" onclick="removeConcept(${i})">&times;</button></div>`).join(''); }
+
+function addCard() { const front = document.getElementById('w-card-front').value.trim(); const back = document.getElementById('w-card-back').value.trim(); if (!front || !back) { showToast('请填写正面和背面', 'error'); return; } wizardData.cards.push({ front, back }); document.getElementById('w-card-front').value = ''; document.getElementById('w-card-back').value = ''; renderCards(); }
+function removeCard(idx) { wizardData.cards.splice(idx, 1); renderCards(); }
+function renderCards() { const c = document.getElementById('w-cards'); if (!c) return; c.innerHTML = wizardData.cards.map((cc, i) => `<div style="padding:8px;border:1px solid var(--g3);border-radius:8px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px"><div style="flex:1;font-size:12px"><strong>Q:</strong> ${cc.front}<br><strong>A:</strong> ${cc.back.replace(/\n/g, ' ')}</div><button style="background:none;border:none;cursor:pointer;color:var(--dan);font-size:14px" onclick="removeCard(${i})">&times;</button></div>`).join(''); }
+
+function addTask() { const title = document.getElementById('w-task-title').value.trim(); const desc = document.getElementById('w-task-desc').value.trim(); const expert = document.getElementById('w-task-expert').value.trim(); if (!title) { showToast('请填写任务标题', 'error'); return; } wizardData.tasks.push({ title, desc: desc || '完成此任务', expert: expert || '暂无参考输出' }); document.getElementById('w-task-title').value = ''; document.getElementById('w-task-desc').value = ''; document.getElementById('w-task-expert').value = ''; renderTasks(); }
+function removeTask(idx) { wizardData.tasks.splice(idx, 1); renderTasks(); }
+function renderTasks() { const c = document.getElementById('w-tasks'); if (!c) return; c.innerHTML = wizardData.tasks.map((t, i) => `<div style="padding:8px;border:1px solid var(--g3);border-radius:8px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px"><div style="flex:1;font-size:12px"><strong>${t.title}</strong><br><span style="color:var(--g5)">${t.desc}</span></div><button style="background:none;border:none;cursor:pointer;color:var(--dan);font-size:14px" onclick="removeTask(${i})">&times;</button></div>`).join(''); }
+
+function addVerifQ(level) { const input = document.getElementById('w-vq-' + level); const q = input.value.trim(); if (!q) return; wizardData.verifQs[level].push(q); input.value = ''; renderVerifQs(); }
+function removeVerifQ(level, idx) { wizardData.verifQs[level].splice(idx, 1); renderVerifQs(); }
+function renderVerifQs() { ['L1','L2','L3','L4'].forEach(level => { const c = document.getElementById('w-verif-' + level); if (!c) return; c.innerHTML = wizardData.verifQs[level].map((q, i) => `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><span style="flex:1">${q}</span><button style="background:none;border:none;cursor:pointer;color:var(--dan);font-size:12px" onclick="removeVerifQ('${level}',${i})">&times;</button></div>`).join(''); }); }
+
+function prevWizardStep() { if (wizardStep > 0) { wizardStep--; renderWizard(); } }
+function nextWizardStep() {
+  if (wizardStep === 0 && !wizardData.name) { showToast('请填写领域名称', 'error'); return; }
+  if (wizardStep === 1 && wizardData.map.length < 1) { showToast('请至少添加1个地图节点', 'error'); return; }
+  if (wizardStep === 2 && wizardData.coreConcepts.length < 1) { showToast('请至少添加1个核心概念', 'error'); return; }
+  if (wizardStep === 3 && wizardData.cards.length < 1) { showToast('请至少添加1张记忆卡片', 'error'); return; }
+  if (wizardStep < WIZARD_STEPS.length - 1) { wizardStep++; renderWizard(); }
+}
+
+function finishWizard() {
+  if (wizardData.verifQs.L1.length === 0) wizardData.verifQs.L1 = [`列出${wizardData.name}领域的3个核心概念`];
+  if (wizardData.verifQs.L2.length === 0) wizardData.verifQs.L2 = [`向朋友解释${wizardData.name}领域的一个核心概念`];
+  if (wizardData.verifQs.L3.length === 0) wizardData.verifQs.L3 = [`完成一个${wizardData.name}领域的真实任务`];
+  if (wizardData.verifQs.L4.length === 0) wizardData.verifQs.L4 = [`用${wizardData.name}领域的思维解决一个新场景的问题`];
+  if (wizardData.tasks.length === 0) wizardData.tasks.push({ title: `完成一个${wizardData.name}领域的实践项目`, desc: '运用所学知识完成一个真实任务', expert: '暂无参考输出，请自行评估完成度' });
+  if (wizardData.variants.length === 0 && wizardData.coreConcepts.length >= 2) {
+    const c = wizardData.coreConcepts[0];
+    wizardData.variants.push({ q: `关于${c.term}，以下哪个说法正确？`, opts: [c.desc, '完全无关的说法', '另一个无关说法'], ans: 0 });
+  }
+  if (wizardData.variants.length < 3) {
+    wizardData.coreConcepts.forEach((c) => {
+      if (wizardData.variants.length < 6) wizardData.variants.push({ q: `${c.term}的核心含义是什么？`, opts: [c.desc, '完全错误的说法', '部分正确的说法'], ans: 0 });
+    });
+  }
+  wizardData.color = wizardData.colorValue;
+  saveCustomDomain(wizardData.key, wizardData);
+  wizardData.cards.forEach((c, i) => {
+    const cid = `${wizardData.key}_card_${i}`;
+    if (!state.srs[cid]) state.srs[cid] = { interval: 0, ease: 2.5, due: Date.now(), lastReview: 0, status: 'new' };
+  });
+  saveState();
+  closeWizard();
+  renderHome();
+  showToast(`「${wizardData.name}」领域创建成功！`, 'success');
+  addLog(`创建了新领域「${wizardData.name}」`);
+}
+
+// ===== DOMAIN SELECTION =====
+function selectDomain(d) {
+  state.currentDomain = d;
+  state.currentStage = 1;
+  for (let i = 1; i <= 5; i++) state.stageStatus[i] = i === 1 ? 'active' : 'locked';
+  state.verifStatus = { L1: false, L2: false, L3: false, L4: false };
+  saveState();
+  renderLearnPage();
+  showPage('learn');
+  const DOMAINS = getAllDomains();
+  addLog(`开始学习「${DOMAINS[d].name}」领域`);
+}
+
+// ===== LEARN PAGE =====
+function renderLearnPage() {
+  const DOMAINS = getAllDomains();
+  const d = state.currentDomain;
+  if (!d || !DOMAINS[d]) return;
+  const dm = DOMAINS[d];
+  document.getElementById('learn-domain-label').textContent = `${dm.icon} ${dm.name}领域`;
+  const sf = document.getElementById('stageFlow');
+  sf.innerHTML = '';
+  const stages = ['认知', '理解', '熟练', '使用', '验证'];
+  const colors = ['var(--pri)', 'var(--acc)', 'var(--suc)', 'var(--war)', 'var(--dan)'];
+  stages.forEach((s, i) => {
+    if (i > 0) sf.innerHTML += '<span class="stage-arrow">→</span>';
+    const st = state.stageStatus[i + 1];
+    sf.innerHTML += `<div class="stage-dot ${st === 'done' ? 'done' : st === 'active' ? 'active' : 'locked'}" style="${st === 'active' ? `border-color:${colors[i]};background:${colors[i]}` : ''}" onclick="${st !== 'locked' ? `showStage(${i + 1})` : ''}" title="${s}">${i + 1}</div>`;
+  });
+  showStage(state.currentStage);
+  renderStage1(dm); renderStage2(dm); renderStage3(dm); renderStage4(dm); renderStage5(dm);
+}
+
+function showStage(n) { document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active')); document.getElementById('stage-' + n).classList.add('active'); state.currentStage = n; saveState(); }
+
+function completeStage(n) {
+  const DOMAINS = getAllDomains();
+  state.stageStatus[n] = 'done';
+  if (n < 5) { state.stageStatus[n + 1] = 'active'; state.currentStage = n + 1; }
+  saveState();
+  addLog(`完成${DOMAINS[state.currentDomain].name}领域 第${n}阶段`);
+  showToast(`阶段${n}完成！`, 'success');
+  renderLearnPage();
+}
+
+// ===== STAGE 1 =====
+function renderStage1(dm) {
+  const kmap = document.getElementById('kmap');
+  kmap.innerHTML = '';
+  dm.map.forEach(node => { const el = document.createElement('span'); el.className = 'kmap-node' + (node.core ? ' core' : ''); el.textContent = node.label; el.onclick = () => openNodeModal(node, dm); kmap.appendChild(el); });
+  const cc = document.getElementById('core-concepts');
+  cc.innerHTML = '';
+  dm.coreConcepts.forEach(c => { cc.innerHTML += `<div class="checklist-item"><input type="checkbox" id="cc-${c.id}"><label><strong>${c.term}</strong>：${c.desc}<br><span style="color:var(--g5);font-size:11px">例：${c.example}</span></label></div>`; });
+}
+
+function openNodeModal(node, dm) {
+  const mc = document.getElementById('modal-content');
+  let html = `<h3>${node.label}</h3>`;
+  if (node.children && node.children.length) { html += '<p style="font-size:13px;color:var(--g5);margin-bottom:12px">子节点：</p><div style="display:flex;flex-wrap:wrap;gap:6px">'; node.children.forEach(ch => { html += `<span class="kmap-node">${ch}</span>`; }); html += '</div>'; }
+  const concept = dm.coreConcepts.find(c => c.id === node.id);
+  if (concept) { html += `<div style="margin-top:16px;padding:12px;background:var(--pri-l);border-radius:8px;font-size:13px"><strong>核心概念</strong><br>${concept.desc}<br><span style="color:var(--g5)">例：${concept.example}</span></div>`; }
+  mc.innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+
+// ===== STAGE 2 =====
+function renderStage2(dm) {
+  const ft = document.getElementById('feynman-topics');
+  ft.innerHTML = '<p style="font-size:13px;color:var(--g5);margin-bottom:8px">选择一个概念开始讲解：</p>';
+  dm.coreConcepts.forEach(c => { ft.innerHTML += `<button class="btn btn-out btn-sm" style="margin:2px" onclick="startFeynmanTopic('${c.id}','stage2')">${c.term}</button>`; });
+  document.getElementById('feynman-chat-stage2').innerHTML = '<div class="chat-msg ai"><div class="chat-bubble">你好！请选择一个核心概念，用大白话向我讲解，我会帮你找出理解的漏洞。</div></div>';
+}
+
+function startFeynmanTopic(id, ctx) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[state.currentDomain];
+  const c = dm.coreConcepts.find(x => x.id === id);
+  state.feynmanTopic = c;
+  const chatId = ctx === 'stage2' ? 'feynman-chat-stage2' : 'feynman-chat-main';
+  document.getElementById(chatId).innerHTML += `<div class="chat-msg ai"><div class="chat-bubble">好的，请用大白话向我讲解「${c.term}」。假设我完全不懂，你会怎么解释？</div></div>`;
+}
+
+function sendFeynmanMsg(ctx) {
+  const inputId = ctx === 'stage2' ? 'feynman-input-stage2' : 'feynman-input-main';
+  const chatId = ctx === 'stage2' ? 'feynman-chat-stage2' : 'feynman-chat-main';
+  const input = document.getElementById(inputId);
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const chat = document.getElementById(chatId);
+  chat.innerHTML += `<div class="chat-msg user"><div class="chat-bubble">${escHtml(msg)}</div></div>`;
+  let response = '';
+  const topic = state.feynmanTopic;
+  if (!topic) { response = '请先选择一个核心概念开始讲解。'; }
+  else if (msg.length < 20) { response = `你的解释太简短了。能更详细地说明「${topic.term}」吗？试着用比喻来解释。`; }
+  else {
+    const checks = [ msg.includes('例') || msg.includes('比如') || msg.includes('就像') || msg.includes('相当于'), msg.length > 50, !msg.includes(topic.desc) ];
+    const score = checks.filter(Boolean).length;
+    if (score >= 2) response = `不错！你对「${topic.term}」的理解基本到位。再追问：这个概念在什么情况下会不适用？`;
+    else if (score >= 1) response = `你的解释有一定道理，但还不够清晰。试着向一个10岁的小孩解释「${topic.term}」，用最简单的比喻。`;
+    else response = `你的解释有点像在背定义。费曼技术的关键是用自己的话重新组织。不用任何专业术语，只靠比喻和例子，怎么说明「${topic.term}」？`;
+  }
+  setTimeout(() => { chat.innerHTML += `<div class="chat-msg ai"><div class="chat-bubble">${response}</div></div>`; chat.scrollTop = chat.scrollHeight; }, 500);
+  chat.scrollTop = chat.scrollHeight;
+  addLog(`费曼讲解：${msg.substring(0, 30)}...`);
+}
+
+// ===== STAGE 3 =====
+function renderStage3(dm) {
+  const due = getDueCards();
+  document.getElementById('due-count').textContent = due.length;
+  const area = document.getElementById('srs-area-stage3');
+  if (due.length === 0) area.innerHTML = '<p style="text-align:center;padding:20px;color:var(--g5)">当前没有待复习的卡片</p>';
+  else renderSRSCard(area, due[0]);
+  const vq = document.getElementById('variant-quiz');
+  vq.innerHTML = '';
+  (dm.variants || []).forEach((v) => { vq.innerHTML += `<div style="margin-bottom:12px;padding:12px;border:1px solid var(--g3);border-radius:8px"><p style="font-size:13px;margin-bottom:8px">${v.q}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${v.opts.map((o, j) => `<button class="btn btn-out btn-sm" onclick="checkVariant(this,${j},${v.ans})">${o}</button>`).join('')}</div></div>`; });
+}
+
+function checkVariant(btn, selected, correct) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('button').forEach(b => { b.disabled = true; const idx = Array.from(parent.children).indexOf(b); if (idx === correct) { b.style.background = 'var(--suc-l)'; b.style.borderColor = 'var(--suc)'; b.style.color = 'var(--suc)'; } else if (idx === selected && selected !== correct) { b.style.background = 'var(--dan-l)'; b.style.borderColor = 'var(--dan)'; b.style.color = 'var(--dan)'; } });
+}
+
+// ===== STAGE 4 =====
+function renderStage4(dm) {
+  const rt = document.getElementById('real-tasks');
+  rt.innerHTML = '';
+  dm.tasks.forEach((t, i) => { rt.innerHTML += `<div style="margin-bottom:16px;padding:16px;border:1px solid var(--g3);border-radius:8px"><h4 style="font-size:14px;margin-bottom:4px">${t.title}</h4><p style="font-size:12px;color:var(--g5);margin-bottom:8px">${t.desc}</p><textarea id="task-${i}" placeholder="在这里写出你的答案..." style="width:100%;min-height:80px;padding:8px;border:1px solid var(--g3);border-radius:8px;font-size:13px;resize:vertical"></textarea><div style="margin-top:8px"><button class="btn btn-war btn-sm" onclick="showExpertOutput(${i})">查看专家输出</button></div></div>`; });
+}
+
+function showExpertOutput(idx) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[state.currentDomain];
+  const t = dm.tasks[idx];
+  const userAns = document.getElementById('task-' + idx).value.trim();
+  document.getElementById('modal-content').innerHTML = `<h3>专家输出</h3><div style="padding:12px;background:var(--suc-l);border-radius:8px;font-size:13px;white-space:pre-line;margin-bottom:12px">${escHtml(t.expert)}</div>${userAns ? `<h3>你的输出</h3><div style="padding:12px;background:var(--pri-l);border-radius:8px;font-size:13px;white-space:pre-line">${escHtml(userAns)}</div>` : '<p style="color:var(--g5);font-size:13px">你还没有作答，先试试看吧！</p>'}`;
+  document.getElementById('modal-overlay').classList.add('show');
+  addLog(`完成任务：${t.title}`);
+}
+
+// ===== STAGE 5 =====
+function renderStage5(dm) {
+  const vl = document.getElementById('verif-levels-learn');
+  vl.innerHTML = '';
+  const levels = [
+    { id: 'L1', label: 'L1 记忆验证', desc: '主动提取：凭记忆写出关键概念', color: 'var(--pri)', bg: 'var(--pri-l)' },
+    { id: 'L2', label: 'L2 理解验证', desc: '费曼测试：向外行讲解', color: 'var(--acc)', bg: 'var(--acc-l)' },
+    { id: 'L3', label: 'L3 应用验证', desc: '真实场景输出', color: 'var(--war)', bg: 'var(--war-l)' },
+    { id: 'L4', label: 'L4 迁移验证', desc: '新场景迁移测试', color: 'var(--dan)', bg: 'var(--dan-l)' },
+  ];
+  levels.forEach(l => {
+    const pass = state.verifStatus[l.id];
+    vl.innerHTML += `<div class="verif-level ${pass ? 'pass' : ''}" onclick="runVerification('${l.id}')"><div class="verif-badge" style="background:${pass ? 'var(--suc)' : l.bg};color:${pass ? '#fff' : l.color}">${l.id}</div><div class="verif-info"><h4>${l.label}</h4><p>${l.desc}</p></div><span style="margin-left:auto;font-size:18px">${pass ? '✅' : '⬜'}</span></div>`;
+  });
+}
+
+function runVerification(level) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[state.currentDomain];
+  if (!dm) return;
+  const qs = dm.verifQs[level] || [];
+  if (qs.length === 0) { showToast('该领域未设置此级别的验证题', 'error'); return; }
+  const mc = document.getElementById('modal-content');
+  mc.innerHTML = `<h3>${level} 验证测试</h3><p style="font-size:13px;color:var(--g5);margin-bottom:12px">请回答以下问题（不查资料）：</p>`;
+  qs.forEach((q, i) => { mc.innerHTML += `<div style="margin-bottom:12px"><p style="font-size:13px;font-weight:500;margin-bottom:4px">${i + 1}. ${q}</p><textarea id="verif-${level}-${i}" style="width:100%;min-height:60px;padding:8px;border:1px solid var(--g3);border-radius:8px;font-size:13px;resize:vertical" placeholder="凭记忆作答..."></textarea></div>`; });
+  mc.innerHTML += `<button class="btn btn-pri" onclick="submitVerification('${level}')">提交验证</button>`;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function submitVerification(level) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[state.currentDomain];
+  const qs = dm.verifQs[level] || [];
+  let answered = 0;
+  qs.forEach((q, i) => { const ans = document.getElementById(`verif-${level}-${i}`).value.trim(); if (ans.length > 10) answered++; });
+  const pass = answered >= Math.ceil(qs.length * 0.7);
+  state.verifStatus[level] = pass;
+  saveState();
+  closeModal();
+  if (pass) { showToast(`${level} 验证通过！`, 'success'); addLog(`${level}验证通过`); }
+  else { showToast(`${level} 验证未通过，请继续学习后重试`, 'error'); addLog(`${level}验证未通过`); }
+  renderStage5(dm);
+}
+
+// ===== SRS SYSTEM =====
+function getDueCards() {
+  const DOMAINS = getAllDomains();
+  const now = Date.now();
+  return Object.entries(state.srs).filter(([id, c]) => c.due <= now && c.status !== 'suspended').sort((a, b) => a[1].due - b[1].due).map(([id, c]) => { const match = id.match(/^(.+)_card_(\d+)$/); if (!match) return null; const [, d, idx] = match; if (!DOMAINS[d] || !DOMAINS[d].cards[parseInt(idx)]) return null; return { id, ...DOMAINS[d].cards[parseInt(idx)], domain: d, idx: parseInt(idx) }; }).filter(Boolean);
+}
+
+function renderSRS() {
+  const DOMAINS = getAllDomains();
+  const due = getDueCards();
+  document.getElementById('srs-due').textContent = due.length;
+  const total = Object.keys(state.srs).length;
+  const mastered = Object.values(state.srs).filter(c => c.interval >= 21).length;
+  const learning = Math.max(0, total - mastered - due.length);
+  document.getElementById('srs-mastered').textContent = mastered;
+  document.getElementById('srs-learning').textContent = learning;
+  document.getElementById('srs-total').textContent = total;
+  const area = document.getElementById('srs-study-area');
+  if (due.length === 0) area.innerHTML = '<div style="text-align:center;padding:40px"><p style="font-size:16px;font-weight:600;margin-bottom:8px">全部复习完成！</p><p style="color:var(--g5);font-size:13px">当前没有待复习的卡片</p></div>';
+  else renderSRSCard(area, due[0]);
+}
+
+function renderSRSCard(container, card) {
+  const DOMAINS = getAllDomains();
+  container.innerHTML = `<div style="font-size:11px;color:var(--g5);margin-bottom:8px">来自：${DOMAINS[card.domain]?.name || card.domain} | 剩余：${getDueCards().length}张</div><div class="flashcard-container"><div class="flashcard" id="current-card" onclick="this.classList.toggle('flipped')"><div class="flashcard-face flashcard-front"><div class="flashcard-label">问题</div><div class="flashcard-text">${escHtml(card.front)}</div><div style="margin-top:16px;font-size:11px;color:var(--g5)">点击翻转查看答案</div></div><div class="flashcard-face flashcard-back"><div class="flashcard-label">答案</div><div class="flashcard-text" style="white-space:pre-line">${escHtml(card.back)}</div></div></div></div><div class="srs-btns"><button class="srs-btn again" onclick="rateCard('${card.id}',0)">再来</button><button class="srs-btn hard" onclick="rateCard('${card.id}',2)">困难</button><button class="srs-btn good" onclick="rateCard('${card.id}',3)">良好</button><button class="srs-btn easy" onclick="rateCard('${card.id}',4)">简单</button></div>`;
+}
+
+function rateCard(cardId, quality) {
+  const c = state.srs[cardId];
+  if (!c) return;
+  if (quality < 2) { c.interval = 0; c.ease = Math.max(1.3, c.ease - 0.2); }
+  else { if (c.interval === 0) c.interval = 1; else if (c.interval === 1) c.interval = 6; else c.interval = Math.round(c.interval * c.ease); if (quality === 4) c.ease += 0.15; }
+  c.due = Date.now() + c.interval * 86400000;
+  c.lastReview = Date.now();
+  c.status = c.interval >= 21 ? 'review' : 'learning';
+  saveState();
+  addLog(`SRS复习：${quality >= 2 ? '通过' : '再来'}`);
+  renderSRS();
+}
+
+// ===== FEYNMAN PAGE =====
+function renderFeynmanPage() {
+  const DOMAINS = getAllDomains();
+  const ft = document.getElementById('feynman-topic-list');
+  ft.innerHTML = '';
+  Object.entries(DOMAINS).forEach(([d, dm]) => {
+    ft.innerHTML += `<div style="margin-bottom:12px"><p style="font-size:12px;font-weight:600;color:var(--g5);margin-bottom:4px">${dm.icon} ${dm.name}</p>`;
+    dm.coreConcepts.forEach(c => { ft.innerHTML += `<button class="btn btn-out btn-sm" style="margin:2px" onclick="startFeynmanTopicMain('${d}','${c.id}')">${c.term}</button>`; });
+    ft.innerHTML += '</div>';
+  });
+  document.getElementById('feynman-chat-main').innerHTML = '<div class="chat-msg ai"><div class="chat-bubble">你好！请从上方选择一个概念，用大白话向我讲解，我会帮你找出理解漏洞。</div></div>';
+}
+
+function startFeynmanTopicMain(d, id) {
+  const DOMAINS = getAllDomains();
+  const dm = DOMAINS[d];
+  state.feynmanTopic = dm.coreConcepts.find(x => x.id === id);
+  const chat = document.getElementById('feynman-chat-main');
+  chat.innerHTML += `<div class="chat-msg ai"><div class="chat-bubble">好的，请用大白话向我讲解「${state.feynmanTopic.term}」。</div></div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ===== VERIFY PAGE =====
+function renderVerifyPage() {
+  const DOMAINS = getAllDomains();
+  const vc = document.getElementById('verify-content');
+  vc.innerHTML = '';
+  const levels = [
+    { id: 'L1', label: 'L1 记忆验证', desc: '主动提取：凭记忆写出关键概念/流程', passStd: '准确复现80%以上内容', color: 'var(--pri)', bg: 'var(--pri-l)' },
+    { id: 'L2', label: 'L2 理解验证', desc: '费曼测试：向外行讲解，对方能听懂', passStd: '对方能提出有质量的问题', color: 'var(--acc)', bg: 'var(--acc-l)' },
+    { id: 'L3', label: 'L3 应用验证', desc: '真实场景输出：完成一个真实任务/项目', passStd: '输出被该领域的人认可为合格', color: 'var(--war)', bg: 'var(--war-l)' },
+    { id: 'L4', label: 'L4 迁移验证', desc: '新场景测试：用从未见过的案例测试', passStd: '能正确分析新场景，不依赖记忆', color: 'var(--dan)', bg: 'var(--dan-l)' },
+  ];
+  levels.forEach(l => {
+    const pass = state.verifStatus[l.id];
+    vc.innerHTML += `<div class="card" style="border-left:4px solid ${l.color}"><div style="display:flex;align-items:center;gap:12px"><div style="width:48px;height:48px;border-radius:50%;background:${pass ? 'var(--suc)' : l.bg};display:flex;align-items:center;justify-content:center;color:${pass ? '#fff' : l.color};font-weight:700;font-size:14px">${l.id}</div><div style="flex:1"><h3 style="font-size:14px;margin-bottom:2px">${l.label}</h3><p style="font-size:12px;color:var(--g5)">${l.desc}</p><p style="font-size:11px;color:var(--g5);margin-top:2px">通过标准：${l.passStd}</p></div><span style="font-size:24px">${pass ? '✅' : '⬜'}</span></div></div>`;
+  });
+  vc.innerHTML += `<div class="card" style="margin-top:16px;border-left:4px solid var(--ind)"><h3 style="color:var(--ind)">跨领域迁移训练</h3><p style="font-size:13px;color:var(--g5);margin-bottom:12px">学完一个领域的概念后，问自己：这个思维模式，在另外两个领域怎么用？</p><div style="font-size:13px"><div style="margin-bottom:8px;padding:8px;background:var(--g1);border-radius:8px"><strong>因果链思维</strong>：旅游(最优路径) ↔ 金融(利润驱动链) ↔ 外语(语序逻辑)</div><div style="margin-bottom:8px;padding:8px;background:var(--g1);border-radius:8px"><strong>风险评估</strong>：旅游(天气/政局风险) ↔ 金融(市场/信用风险) ↔ 外语(歧义/误解风险)</div><div style="padding:8px;background:var(--g1);border-radius:8px"><strong>资源优化</strong>：旅游(时间分配) ↔ 金融(资本配置) ↔ 外语(精力分配)</div></div></div>`;
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const DOMAINS = getAllDomains();
+  const totalCards = Object.keys(state.srs).length;
+  const mastered = Object.values(state.srs).filter(c => c.interval >= 21).length;
+  const due = getDueCards().length;
+  const verifPassed = Object.values(state.verifStatus).filter(Boolean).length;
+  const domainCount = Object.keys(DOMAINS).length;
+
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="dash-metric"><div class="label">学习领域</div><div class="value">${domainCount}</div></div>
+    <div class="dash-metric"><div class="label">卡片掌握率</div><div class="value">${totalCards ? Math.round(mastered / totalCards * 100) : 0}%</div></div>
+    <div class="dash-metric"><div class="label">待复习</div><div class="value" style="color:${due > 0 ? 'var(--war)' : 'var(--suc)'}">${due}</div></div>
+    <div class="dash-metric"><div class="label">验证通过</div><div class="value">${verifPassed}/4</div></div>
+    <div class="dash-metric"><div class="label">学习记录</div><div class="value">${state.log.length}</div></div>`;
+
+  const dp = document.getElementById('domain-progress');
+  dp.innerHTML = '';
+  Object.entries(DOMAINS).forEach(([d, dm]) => {
+    const domainCards = Object.entries(state.srs).filter(([id]) => id.startsWith(d));
+    const dm2 = domainCards.filter(([_, c]) => c.interval >= 21).length;
+    const pct = domainCards.length ? Math.round(dm2 / domainCards.length * 100) : 0;
+    const color = dm.color || 'var(--ind)';
+    dp.innerHTML += `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>${dm.icon} ${dm.name}${!dm.isBuiltin ? ' <span style="font-size:10px;color:var(--suc)">自定义</span>' : ''}</span><span>${pct}% 掌握</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+  });
+
+  const wp = document.getElementById('week-plan');
+  wp.innerHTML = '<div class="week-row" style="font-weight:600;color:var(--g5);font-size:11px"><div>天</div><div>活动</div><div>时长</div><div>产出</div></div>';
+  [['Day 1','画领域地图 + 找核心概念','60min','一张手绘地图'],['Day 2','费曼技术：向外行讲解概念','45min','一段白话解释文字'],['Day 3','收集该领域典型案例','60min','案例库'],['Day 4','分析案例，抽象出模式','60min','模式清单'],['Day 5','用模式预测/设计新案例','45min','预测结果'],['Day 6','复盘本周，找出不懂的地方','30min','问题清单'],['Day 7','休息 or 教别人','30min','讲解录音']].forEach(([day, act, time, output]) => { wp.innerHTML += `<div class="week-row"><div class="day">${day}</div><div>${act}</div><div>${time}</div><div style="color:var(--g5)">${output}</div></div>`; });
+
+  const ll = document.getElementById('learning-log');
+  ll.innerHTML = state.log.slice(-20).reverse().map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--g1)">${l}</div>`).join('');
+}
+
+// ===== UTILS =====
+function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function addLog(msg) {
+  const now = new Date();
+  const ts = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  state.log.push(`[${ts}] ${msg}`);
+  if (state.log.length > 100) state.log = state.log.slice(-50);
+  saveState();
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== SYNC FUNCTIONS =====
+function openSyncModal() { document.getElementById('sync-modal').classList.add('show'); }
+function closeSyncModal() { document.getElementById('sync-modal').classList.remove('show'); }
+
+// Collect all user data
+function collectAllData() {
+  return {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    userId: userId || '',
+    state: state,
+    customDomains: getCustomDomains(),
+  };
+}
+
+// Export: download as JSON file
+function exportData() {
+  const data = collectAllData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `知识中台数据_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出！', 'success');
+  closeSyncModal();
+}
+
+// Import: trigger file input
+function triggerImport() { document.getElementById('import-file').click(); }
+
+// Handle imported file
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.state || !data.customDomains) throw new Error('无效的数据文件');
+      // Merge: overwrite state and customDomains
+      if (data.state) {
+        state = { ...state, ...data.state };
+        localStorage.setItem('khub_state', JSON.stringify(state));
+      }
+      if (data.customDomains) {
+        localStorage.setItem('khub_custom_domains', JSON.stringify(data.customDomains));
+      }
+      if (data.userId && !userId) userId = data.userId;
+      saveState();
+      renderHome();
+      if (state.currentDomain) {
+        const DOMAINS = getAllDomains();
+        if (DOMAINS[state.currentDomain]) renderLearnPage();
+      }
+      showToast(`导入成功！共 ${Object.keys(data.customDomains || {}).length} 个自定义领域`, 'success');
+    } catch (err) {
+      showToast('导入失败：' + err.message, 'error');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// Copy data to clipboard
+async function copyDataToClipboard() {
+  try {
+    const data = collectAllData();
+    const text = JSON.stringify(data);
+    if (text.length > 500000) { showToast('数据过大（>500KB），请用导出文件方式', 'error'); return; }
+    await navigator.clipboard.writeText(text);
+    showToast('数据已复制到剪贴板！在新设备上点"粘贴"即可同步', 'success');
+  } catch (err) {
+    showToast('复制失败，请手动复制或改用导出文件', 'error');
+  }
+}
+
+// Paste data from clipboard
+async function pasteDataFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text) { showToast('剪贴板为空', 'error'); return; }
+    const data = JSON.parse(text);
+    if (!data.state && !data.customDomains) throw new Error('剪贴板中没有有效的同步数据');
+    if (data.state) {
+      state = { ...state, ...data.state };
+      localStorage.setItem('khub_state', JSON.stringify(state));
+    }
+    if (data.customDomains) {
+      localStorage.setItem('khub_custom_domains', JSON.stringify(data.customDomains));
+    }
+    saveState();
+    renderHome();
+    showToast('从剪贴板同步成功！', 'success');
+    closeSyncModal();
+  } catch (err) {
+    showToast('粘贴失败：' + err.message, 'error');
+  }
+}
+
+// Cloud sync
+let cloudSyncTimer = null;
+let cloudSyncUrl = localStorage.getItem('khub_sync_url') || '';
+
+function testCloudSync() {
+  const url = document.getElementById('sync-url').value.trim();
+  if (!url) { showToast('请输入云端同步地址', 'error'); return; }
+  showToast('正在测试连接...', 'info');
+  fetch(url.replace(/\/api\/sync$/, '') + '/api/health')
+    .then(r => r.ok ? r.json() : Promise.reject('连接失败'))
+    .then(() => {
+      localStorage.setItem('khub_sync_url', url);
+      cloudSyncUrl = url;
+      document.getElementById('sync-status-msg').innerHTML = '<span style="color:var(--suc)">✅ 连接成功！可以启用自动同步</span>';
+      showToast('云端同步连接成功！', 'success');
+    })
+    .catch(() => {
+      document.getElementById('sync-status-msg').innerHTML = '<span style="color:var(--dan)">❌ 连接失败，请检查地址</span>';
+      showToast('连接失败，请检查地址是否正确', 'error');
+    });
+}
+
+function doCloudSync() {
+  const url = cloudSyncUrl || localStorage.getItem('khub_sync_url') || '';
+  if (!url || !userId) return Promise.resolve(false);
+  const payload = {
+    userId: userId,
+    state: state,
+    customDomains: getCustomDomains(),
+    clientTimestamp: new Date().toISOString(),
+  };
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(data => {
+      if (data.state) state = { ...state, ...data.state };
+      if (data.customDomains) localStorage.setItem('khub_custom_domains', JSON.stringify(data.customDomains));
+      saveState();
+      return true;
+    })
+    .catch(() => false);
+}
+
+// Auto-sync toggle
+document.addEventListener('change', function(e) {
+  if (e.target.id === 'auto-sync-toggle') {
+    const on = e.target.checked;
+    localStorage.setItem('khub_auto_sync', on ? '1' : '0');
+    if (on && cloudSyncUrl) {
+      doCloudSync();
+      cloudSyncTimer = setInterval(() => doCloudSync(), 30000);
+      showToast('自动云同步已开启', 'success');
+    } else {
+      if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+      cloudSyncTimer = null;
+      if (!on) showToast('自动云同步已关闭', 'info');
+    }
+  }
+});
+
+// Init sync URL on load
+document.addEventListener('DOMContentLoaded', function() {
+  const urlInput = document.getElementById('sync-url');
+  if (urlInput) urlInput.value = localStorage.getItem('khub_sync_url') || '';
+  if (localStorage.getItem('khub_auto_sync') === '1' && localStorage.getItem('khub_sync_url')) {
+    const toggle = document.getElementById('auto-sync-toggle');
+    if (toggle) toggle.checked = true;
+  }
+});
+
+// ===== INIT =====
+checkLogin();
+</script>
+</body>
+</html>
